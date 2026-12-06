@@ -19,8 +19,8 @@ interface SchoolContextType {
   isOnline: boolean;
   theme: 'dark' | 'light';
   toggleTheme: () => void;
-  dashboardStyle: 'classic' | 'glassy';
-  setDashboardStyle: (style: 'classic' | 'glassy') => void;
+  dashboardStyle: 'classic' | 'glassy' | 'premium';
+  setDashboardStyle: (style: 'classic' | 'glassy' | 'premium') => void;
   lowDataMode: boolean;
   toggleLowDataMode: () => void;
   updateSchool: (newSettings: Partial<SchoolSettings>) => Promise<void>;
@@ -43,16 +43,17 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const saved = localStorage.getItem('hem_theme');
     return saved === 'light' ? 'light' : 'dark';
   });
-  const [dashboardStyle, setDashboardStyleState] = useState<'classic' | 'glassy'>(() => {
+  const [dashboardStyle, setDashboardStyleState] = useState<'classic' | 'glassy' | 'premium'>(() => {
     const saved = localStorage.getItem('hem_dashboard_style');
-    return saved === 'classic' ? 'classic' : 'glassy';
+    if (saved === 'classic' || saved === 'glassy' || saved === 'premium') return saved;
+    return 'premium';
   });
   const [lowDataMode, setLowDataMode] = useState<boolean>(() => {
     return localStorage.getItem('hem_low_data_mode') === 'true';
   });
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
-  const setDashboardStyle = (style: 'classic' | 'glassy') => {
+  const setDashboardStyle = (style: 'classic' | 'glassy' | 'premium') => {
     setDashboardStyleState(style);
     localStorage.setItem('hem_dashboard_style', style);
   };

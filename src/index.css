@@ -39,6 +39,47 @@
   background: #3d4b73;
 }
 
+/* GPU-composited slow aurora drift for Premium Glass backdrop */
+@keyframes auroraDriftSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -18px, 0) scale(1.06);
+  }
+}
+
+@keyframes auroraDriftReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 22px, 0) scale(1.05);
+  }
+}
+
+.animate-aurora-slow {
+  animation: auroraDriftSlow 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-aurora-reverse {
+  animation: auroraDriftReverse 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora-slow,
+  .animate-aurora-reverse {
+    animation: none !important;
+  }
+}
+
+.low-data-mode .animate-aurora-slow,
+.low-data-mode .animate-aurora-reverse {
+  animation: none !important;
+}
+
 /* Print styling for official letters and reports */
 @media print {
   body {

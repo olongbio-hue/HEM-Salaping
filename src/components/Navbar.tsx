@@ -36,7 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, onOpenResetModa
   const navigate = useNavigate();
   const { currentUser, allUsers, loginAsDemoUser, logout } = useAuth();
   const { isOnline, theme, toggleTheme, dashboardStyle, rules, showToast } = useSchool();
-  const isGlassy = dashboardStyle === 'glassy';
+  const isGlassy = dashboardStyle === 'glassy' || dashboardStyle === 'premium';
 
   const [showRoleMenu, setShowRoleMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);

@@ -9,7 +9,7 @@ interface BottomNavProps {
 
 export const BottomNav: React.FC<BottomNavProps> = ({ onOpenSidebar }) => {
   const { dashboardStyle } = useSchool();
-  const isGlassy = dashboardStyle === 'glassy';
+  const isGlassy = dashboardStyle === 'glassy' || dashboardStyle === 'premium';
 
   return (
     <nav

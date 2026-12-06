@@ -43,7 +43,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onOpenResetMo
     canManageUsers
   } = useAuth();
   const { school, lowDataMode, toggleLowDataMode, dashboardStyle } = useSchool();
-  const isGlassy = dashboardStyle === 'glassy';
+  const isGlassy = dashboardStyle === 'glassy' || dashboardStyle === 'premium';
 
   const canViewBullyingCPP =
     isPengetuaOrGpkHem ||
@@ -84,7 +84,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onOpenResetMo
         end={item.to === '/'}
         onClick={onClose}
         className={({ isActive }) =>
-          `group flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all ${
+          `group flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-200 ${
             isActive
               ? isGlassy
                 ? 'bg-sky-500/15 text-[#0284c7] dark:bg-white/12 dark:text-white border border-sky-500/25 dark:border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] font-semibold'
