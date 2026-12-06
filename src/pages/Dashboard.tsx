@@ -23,7 +23,6 @@ import {
 import { evaluateAllStudentsRisk, StudentRiskAssessment } from '../services/dropoutEngine';
 import {
   Users,
-  CalendarCheck,
   AlertTriangle,
   TrendingUp,
   ArrowUpRight,
@@ -33,7 +32,8 @@ import {
   MoreVertical,
   Plus,
   Play,
-  ArrowUp
+  ArrowUp,
+  Layers
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -58,8 +58,9 @@ const FORM_BAR_COLORS = ['#0ea5e9', '#7c3aed', '#34d399', '#ff3e6c', '#ffc107'];
 
 export const Dashboard: React.FC = () => {
   const { currentUser } = useAuth();
-  const { school, rules, dashboardSettings, theme } = useSchool();
+  const { school, rules, dashboardSettings, theme, dashboardStyle, setDashboardStyle } = useSchool();
   const navigate = useNavigate();
+  const isGlassy = dashboardStyle === 'glassy';
 
   const [loading, setLoading] = useState(true);
   const [students, setStudents] = useState<Student[]>([]);
@@ -232,17 +233,46 @@ export const Dashboard: React.FC = () => {
     .sort((a, b) => a.peratus - b.peratus)
     .slice(0, 4);
 
-  // Chart theme tokens
+  // Chart & Glassy surface tokens
   const isDark = theme === 'dark';
-  const gridColor = isDark ? '#2e3959' : '#e2e8f0';
+  const gridColor = isDark
+    ? isGlassy
+      ? 'rgba(255,255,255,0.08)'
+      : '#2e3959'
+    : isGlassy
+      ? 'rgba(15,23,42,0.07)'
+      : '#e2e8f0';
   const tickColor = isDark ? '#94a3b8' : '#64748b';
   const tooltipStyle = {
-    backgroundColor: isDark ? '#1c2337' : '#ffffff',
-    borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#e2e8f0',
+    backgroundColor: isDark
+      ? isGlassy
+        ? 'rgba(17, 25, 45, 0.88)'
+        : '#1c2337'
+      : isGlassy
+        ? 'rgba(255, 255, 255, 0.9)'
+        : '#ffffff',
+    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#e2e8f0',
+    backdropFilter: isGlassy ? 'blur(12px)' : undefined,
     borderRadius: '12px',
     color: isDark ? '#f8fafc' : '#0f172a',
     fontSize: '12px'
   };
+
+  const cardSurface = isGlassy
+    ? 'bg-white/65 dark:bg-white/[0.06] backdrop-blur-xl border border-white/80 dark:border-white/15 shadow-[0_8px_30px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[0_10px_32px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.14)]'
+    : 'bg-white dark:bg-[#222b42] border border-slate-200 dark:border-white/5';
+
+  const cardInteractive = isGlassy
+    ? `${cardSurface} hover:bg-white/80 dark:hover:bg-white/[0.11] hover:border-sky-400/50 dark:hover:border-white/30`
+    : `${cardSurface} hover:border-[#0ea5e9]/40`;
+
+  const selectSurface = isGlassy
+    ? 'border border-white/75 dark:border-white/15 bg-white/70 dark:bg-[#11192d]/70 backdrop-blur-md text-slate-800 dark:text-slate-100'
+    : 'border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161e31] text-slate-800 dark:text-slate-100';
+
+  const quickLinkClass = isGlassy
+    ? 'px-2.5 py-1.5 rounded-lg bg-white/65 dark:bg-white/[0.07] hover:bg-white/90 dark:hover:bg-white/15 border border-white/75 dark:border-white/12 text-slate-700 dark:text-slate-200 font-semibold transition-colors whitespace-nowrap shrink-0'
+    : 'px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#161e31] hover:bg-slate-200 dark:hover:bg-[#2a3654] text-slate-700 dark:text-slate-300 font-semibold transition-colors whitespace-nowrap shrink-0';
 
   const modulTeras = [
     {
@@ -299,10 +329,16 @@ export const Dashboard: React.FC = () => {
       {/* BARIS 1: Hero Banner Mint-Teal + Panel Tindakan Pantas Kanan */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Hero Banner (8/9 cols) */}
-        <div className="lg:col-span-8 xl:col-span-9 rounded-2xl bg-gradient-to-r from-[#4bcbb1] via-[#3bc0a6] to-[#2eb197] text-white p-5 sm:p-7 relative overflow-hidden shadow-lg flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div
+          className={`lg:col-span-8 xl:col-span-9 rounded-2xl text-white p-5 sm:p-7 relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-6 ${
+            isGlassy
+              ? 'bg-gradient-to-br from-[#4bcbb1]/85 via-[#2eb197]/75 to-[#0ea5e9]/70 backdrop-blur-2xl border border-white/40 dark:border-white/25 shadow-[0_16px_40px_rgba(14,165,233,0.2),inset_0_1px_0_rgba(255,255,255,0.4)]'
+              : 'bg-gradient-to-r from-[#4bcbb1] via-[#3bc0a6] to-[#2eb197] shadow-lg'
+          }`}
+        >
           {/* Dekorasi latar lembut */}
-          <div className="absolute -right-12 -bottom-16 w-64 h-64 rounded-full bg-white/10 pointer-events-none" />
-          <div className="absolute right-32 -top-12 w-36 h-36 rounded-full bg-white/10 pointer-events-none" />
+          <div className="absolute -right-12 -bottom-16 w-64 h-64 rounded-full bg-white/12 pointer-events-none" />
+          <div className="absolute right-32 -top-12 w-36 h-36 rounded-full bg-white/12 pointer-events-none" />
 
           <div className="relative z-10 space-y-4 flex-1 min-w-0">
             <div className="space-y-1.5">
@@ -315,13 +351,17 @@ export const Dashboard: React.FC = () => {
               </p>
             </div>
 
-            {/* 2 Lencana Bulat Pink & Kuning seperti rekaan rujukan */}
+            {/* 2 Lencana Bulat Pink & Kuning */}
             <div className="flex flex-wrap items-center gap-5 pt-1">
               <button
                 onClick={() => navigate('/murid')}
                 className="flex items-center gap-3 group text-left"
               >
-                <div className="w-11 h-11 rounded-full bg-[#ff3e6c] text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
+                <div
+                  className={`w-11 h-11 rounded-full bg-[#ff3e6c] text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0 ${
+                    isGlassy ? 'ring-2 ring-white/40' : ''
+                  }`}
+                >
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
@@ -336,7 +376,11 @@ export const Dashboard: React.FC = () => {
                 onClick={() => navigate('/kehadiran')}
                 className="flex items-center gap-3 group text-left"
               >
-                <div className="w-11 h-11 rounded-full bg-[#ffc107] text-slate-900 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
+                <div
+                  className={`w-11 h-11 rounded-full bg-[#ffc107] text-slate-900 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0 ${
+                    isGlassy ? 'ring-2 ring-white/45' : ''
+                  }`}
+                >
                   <TrendingUp className="w-5 h-5" />
                 </div>
                 <div>
@@ -351,7 +395,11 @@ export const Dashboard: React.FC = () => {
 
           {/* Ilustrasi Pelajar Kanan */}
           <div className="relative z-10 hidden sm:block shrink-0">
-            <div className="w-48 md:w-56 lg:w-64 h-36 md:h-40 rounded-2xl overflow-hidden border-2 border-white/30 shadow-xl bg-teal-900/20">
+            <div
+              className={`w-48 md:w-56 lg:w-64 h-36 md:h-40 rounded-2xl overflow-hidden shadow-xl bg-teal-900/20 ${
+                isGlassy ? 'border-2 border-white/45 ring-1 ring-white/25' : 'border-2 border-white/30'
+              }`}
+            >
               <img
                 src={
                   dashboardSettings?.gambarBannerUrl &&
@@ -382,7 +430,11 @@ export const Dashboard: React.FC = () => {
             </h2>
             <button
               onClick={() => navigate('/kehadiran')}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-bold text-xs sm:text-sm shadow-md shadow-sky-500/20 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className={`w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+                isGlassy
+                  ? 'bg-[#0ea5e9]/85 hover:bg-[#0ea5e9] backdrop-blur-md border border-white/35 shadow-[0_8px_24px_rgba(14,165,233,0.35),inset_0_1px_0_rgba(255,255,255,0.35)]'
+                  : 'bg-[#0ea5e9] hover:bg-[#0284c7] shadow-md shadow-sky-500/20'
+              }`}
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>Rekod Kehadiran Hari Ini</span>
@@ -393,9 +445,15 @@ export const Dashboard: React.FC = () => {
             {/* Kaunter 1: Risiko Cicir */}
             <button
               onClick={() => navigate('/risiko-cicir')}
-              className="rounded-xl overflow-hidden bg-white dark:bg-[#222b42] border border-slate-200 dark:border-white/5 shadow-xs hover:border-[#0ea5e9] transition-colors flex flex-col text-center"
+              className={`rounded-xl overflow-hidden transition-all flex flex-col text-center ${cardInteractive}`}
             >
-              <div className="w-full bg-[#bae6fd] dark:bg-[#bfe3ff] text-[#0369a1] dark:text-[#0c4a6e] text-[11px] font-bold py-1.5 px-2 truncate">
+              <div
+                className={`w-full text-[11px] font-bold py-1.5 px-2 truncate ${
+                  isGlassy
+                    ? 'bg-sky-400/25 dark:bg-sky-400/20 text-sky-900 dark:text-sky-200 border-b border-white/40 dark:border-white/10 backdrop-blur-md'
+                    : 'bg-[#bae6fd] dark:bg-[#bfe3ff] text-[#0369a1] dark:text-[#0c4a6e]'
+                }`}
+              >
                 Risiko Cicir (1:3:7)
               </div>
               <div className="flex-1 flex items-center justify-center py-3 px-2">
@@ -408,9 +466,15 @@ export const Dashboard: React.FC = () => {
             {/* Kaunter 2: Kes Disiplin */}
             <button
               onClick={() => navigate('/disiplin')}
-              className="rounded-xl overflow-hidden bg-white dark:bg-[#222b42] border border-slate-200 dark:border-white/5 shadow-xs hover:border-[#0ea5e9] transition-colors flex flex-col text-center"
+              className={`rounded-xl overflow-hidden transition-all flex flex-col text-center ${cardInteractive}`}
             >
-              <div className="w-full bg-[#bae6fd] dark:bg-[#bfe3ff] text-[#0369a1] dark:text-[#0c4a6e] text-[11px] font-bold py-1.5 px-2 truncate">
+              <div
+                className={`w-full text-[11px] font-bold py-1.5 px-2 truncate ${
+                  isGlassy
+                    ? 'bg-sky-400/25 dark:bg-sky-400/20 text-sky-900 dark:text-sky-200 border-b border-white/40 dark:border-white/10 backdrop-blur-md'
+                    : 'bg-[#bae6fd] dark:bg-[#bfe3ff] text-[#0369a1] dark:text-[#0c4a6e]'
+                }`}
+              >
                 Kes Disiplin Aktif
               </div>
               <div className="flex-1 flex items-center justify-center py-3 px-2">
@@ -425,7 +489,13 @@ export const Dashboard: React.FC = () => {
 
       {/* Onboarding Banner bila pangkalan data murid kosong */}
       {totalEnrolment === 0 && (
-        <div className="p-4 sm:p-5 rounded-2xl border border-dashed border-sky-400/50 bg-sky-50/70 dark:bg-[#222b42] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div
+          className={`p-4 sm:p-5 rounded-2xl border border-dashed border-sky-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+            isGlassy
+              ? 'bg-sky-100/60 dark:bg-sky-500/10 backdrop-blur-xl'
+              : 'bg-sky-50/70 dark:bg-[#222b42]'
+          }`}
+        >
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#0ea5e9] text-white flex items-center justify-center shrink-0">
               <UserPlus className="w-5 h-5" />
@@ -442,7 +512,7 @@ export const Dashboard: React.FC = () => {
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => navigate('/murid')}
-              className="px-4 py-2 bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <UserPlus className="w-4 h-4" />
               <span>Daftar / Import Murid</span>
@@ -451,8 +521,8 @@ export const Dashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Bar Tapis & Pintasan Pantas */}
-      <div className="bg-white dark:bg-[#222b42] px-4 py-3 rounded-2xl border border-slate-200 dark:border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      {/* Bar Tapis, Pintasan Pantas & Penukar Versi Glassy / Klasik */}
+      <div className={`px-4 py-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs ${cardSurface}`}>
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200 mr-1">
             <Filter className="w-3.5 h-3.5 text-[#0ea5e9]" />
@@ -464,7 +534,7 @@ export const Dashboard: React.FC = () => {
               setFilterTingkatan(e.target.value);
               setFilterKelas('semua');
             }}
-            className="border border-slate-200 dark:border-white/10 rounded-xl px-2.5 py-1.5 bg-slate-50 dark:bg-[#161e31] text-slate-800 dark:text-slate-100 font-medium focus:outline-hidden focus:border-[#0ea5e9]"
+            className={`rounded-xl px-2.5 py-1.5 font-medium focus:outline-hidden focus:border-[#0ea5e9] ${selectSurface}`}
           >
             <option value="semua">Semua Tingkatan</option>
             <option value="1">Tingkatan 1</option>
@@ -477,7 +547,7 @@ export const Dashboard: React.FC = () => {
           <select
             value={filterKelas}
             onChange={e => setFilterKelas(e.target.value)}
-            className="border border-slate-200 dark:border-white/10 rounded-xl px-2.5 py-1.5 bg-slate-50 dark:bg-[#161e31] text-slate-800 dark:text-slate-100 font-medium focus:outline-hidden focus:border-[#0ea5e9]"
+            className={`rounded-xl px-2.5 py-1.5 font-medium focus:outline-hidden focus:border-[#0ea5e9] ${selectSurface}`}
           >
             <option value="semua">Semua Kelas</option>
             {availableClasses.map(cls => (
@@ -493,33 +563,59 @@ export const Dashboard: React.FC = () => {
                 setFilterTingkatan('semua');
                 setFilterKelas('semua');
               }}
-              className="text-[#0ea5e9] hover:underline font-semibold"
+              className="text-[#0ea5e9] hover:underline font-semibold whitespace-nowrap shrink-0"
             >
               Set Semula
             </button>
           )}
         </div>
 
-        {/* Pautan pantas ke modul tambahan (3K, Pengawas, Takwim) */}
+        {/* Pautan pantas + Penukar Versi Paparan (Klasik / Glassy) */}
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => navigate('/3k')}
-            className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#161e31] hover:bg-slate-200 dark:hover:bg-[#2a3654] text-slate-700 dark:text-slate-300 font-semibold transition-colors"
-          >
+          <button onClick={() => navigate('/3k')} className={quickLinkClass}>
             Kesihatan &amp; 3K
           </button>
-          <button
-            onClick={() => navigate('/pengawas')}
-            className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#161e31] hover:bg-slate-200 dark:hover:bg-[#2a3654] text-slate-700 dark:text-slate-300 font-semibold transition-colors"
-          >
+          <button onClick={() => navigate('/pengawas')} className={quickLinkClass}>
             Badan Pengawas
           </button>
-          <button
-            onClick={() => navigate('/program-mesyuarat')}
-            className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#161e31] hover:bg-slate-200 dark:hover:bg-[#2a3654] text-slate-700 dark:text-slate-300 font-semibold transition-colors"
-          >
+          <button onClick={() => navigate('/program-mesyuarat')} className={quickLinkClass}>
             Takwim &amp; Mesyuarat
           </button>
+
+          {/* Segmented Switcher: Klasik | Glassy */}
+          <div
+            className={`inline-flex items-center p-0.5 rounded-xl border ml-0 sm:ml-1 ${
+              isGlassy
+                ? 'bg-white/55 dark:bg-[#0f172a]/55 border-white/80 dark:border-white/15 backdrop-blur-md'
+                : 'bg-slate-100 dark:bg-[#161e31] border-slate-200 dark:border-white/10'
+            }`}
+            role="group"
+            aria-label="Pilih gaya paparan dashboard"
+          >
+            <button
+              type="button"
+              onClick={() => setDashboardStyle('classic')}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap shrink-0 ${
+                !isGlassy
+                  ? 'bg-white dark:bg-[#2a3654] text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Klasik
+            </button>
+            <button
+              type="button"
+              onClick={() => setDashboardStyle('glassy')}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                isGlassy
+                  ? 'bg-[#0ea5e9] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Layers className="w-3 h-3" />
+              <span>Glassy</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -542,7 +638,7 @@ export const Dashboard: React.FC = () => {
               <div
                 key={mod.code}
                 onClick={() => navigate(mod.to)}
-                className="bg-white dark:bg-[#222b42] rounded-2xl p-3.5 border border-slate-200 dark:border-white/5 hover:border-[#0ea5e9]/40 transition-all cursor-pointer flex items-center justify-between gap-3"
+                className={`rounded-2xl p-3.5 transition-all cursor-pointer flex items-center justify-between gap-3 ${cardInteractive}`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
@@ -575,7 +671,7 @@ export const Dashboard: React.FC = () => {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">30 Hari Terkini</span>
           </div>
 
-          <div className="bg-white dark:bg-[#222b42] rounded-2xl p-4 border border-slate-200 dark:border-white/5 flex-1 flex flex-col justify-between">
+          <div className={`rounded-2xl p-4 flex-1 flex flex-col justify-between ${cardSurface}`}>
             <div className="flex items-start justify-between gap-2 mb-2">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">Trend Kehadiran</h3>
@@ -618,11 +714,15 @@ export const Dashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* 2 Kad KPI Warna Cerah (Kuning & Merah Jambu seperti rujukan) */}
+          {/* 2 Kad KPI Warna Cerah (Kuning & Merah Jambu dengan sokongan Glassy) */}
           <div className="grid grid-cols-2 gap-3.5">
             <button
               onClick={() => navigate('/kaunseling')}
-              className="rounded-2xl bg-[#ffc107] hover:bg-[#f5b800] text-slate-950 p-4 text-left flex flex-col justify-between min-h-[116px] transition-transform hover:-translate-y-0.5 shadow-sm"
+              className={`rounded-2xl text-slate-950 p-4 text-left flex flex-col justify-between min-h-[116px] transition-transform hover:-translate-y-0.5 ${
+                isGlassy
+                  ? 'bg-[#ffc107]/85 hover:bg-[#ffc107]/95 backdrop-blur-xl border border-white/55 shadow-[0_12px_28px_rgba(255,193,7,0.22),inset_0_1px_0_rgba(255,255,255,0.5)]'
+                  : 'bg-[#ffc107] hover:bg-[#f5b800] shadow-sm'
+              }`}
             >
               <div>
                 <div className="text-2xl font-extrabold tabular-nums leading-tight">
@@ -642,7 +742,11 @@ export const Dashboard: React.FC = () => {
 
             <button
               onClick={() => navigate('/program-mesyuarat')}
-              className="rounded-2xl bg-[#ff3e6c] hover:bg-[#f02f5e] text-white p-4 text-left flex flex-col justify-between min-h-[116px] transition-transform hover:-translate-y-0.5 shadow-sm"
+              className={`rounded-2xl text-white p-4 text-left flex flex-col justify-between min-h-[116px] transition-transform hover:-translate-y-0.5 ${
+                isGlassy
+                  ? 'bg-[#ff3e6c]/85 hover:bg-[#ff3e6c]/95 backdrop-blur-xl border border-white/35 shadow-[0_12px_28px_rgba(255,62,108,0.25),inset_0_1px_0_rgba(255,255,255,0.35)]'
+                  : 'bg-[#ff3e6c] hover:bg-[#f02f5e] shadow-sm'
+              }`}
             >
               <div>
                 <div className="text-2xl font-extrabold tabular-nums leading-tight">
@@ -682,7 +786,7 @@ export const Dashboard: React.FC = () => {
                   <div
                     key={risk.student.id}
                     onClick={() => navigate('/risiko-cicir')}
-                    className="bg-white dark:bg-[#222b42] rounded-2xl p-3.5 border border-slate-200 dark:border-white/5 hover:border-[#0ea5e9]/40 transition-all cursor-pointer flex items-center justify-between gap-3"
+                    className={`rounded-2xl p-3.5 transition-all cursor-pointer flex items-center justify-between gap-3 ${cardInteractive}`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
@@ -703,7 +807,11 @@ export const Dashboard: React.FC = () => {
                         </p>
                       </div>
                     </div>
-                    <span className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#13192b] hover:bg-[#0ea5e9] hover:text-white text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors shrink-0">
+                    <span
+                      className={`px-3 py-1.5 rounded-lg hover:bg-[#0ea5e9] hover:text-white text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors shrink-0 ${
+                        isGlassy ? 'bg-white/60 dark:bg-white/10 border border-white/60 dark:border-white/10' : 'bg-slate-100 dark:bg-[#13192b]'
+                      }`}
+                    >
                       Tindakan
                     </span>
                   </div>
@@ -714,7 +822,7 @@ export const Dashboard: React.FC = () => {
                 <div
                   key={task.id}
                   onClick={() => navigate('/program-mesyuarat')}
-                  className="bg-white dark:bg-[#222b42] rounded-2xl p-3.5 border border-slate-200 dark:border-white/5 hover:border-[#0ea5e9]/40 transition-all cursor-pointer flex items-center justify-between gap-3"
+                  className={`rounded-2xl p-3.5 transition-all cursor-pointer flex items-center justify-between gap-3 ${cardInteractive}`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 flex items-center justify-center font-extrabold text-xs shrink-0">
@@ -727,13 +835,17 @@ export const Dashboard: React.FC = () => {
                       </p>
                     </div>
                   </div>
-                  <span className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#13192b] text-slate-700 dark:text-slate-200 text-xs font-semibold shrink-0">
+                  <span
+                    className={`px-3 py-1.5 rounded-lg text-slate-700 dark:text-slate-200 text-xs font-semibold shrink-0 ${
+                      isGlassy ? 'bg-white/60 dark:bg-white/10 border border-white/60 dark:border-white/10' : 'bg-slate-100 dark:bg-[#13192b]'
+                    }`}
+                  >
                     Semak
                   </span>
                 </div>
               ))
             ) : (
-              <div className="bg-white dark:bg-[#222b42] rounded-2xl p-6 border border-slate-200 dark:border-white/5 text-center space-y-2">
+              <div className={`rounded-2xl p-6 text-center space-y-2 ${cardSurface}`}>
                 <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 mx-auto flex items-center justify-center">
                   <AlertTriangle className="w-5 h-5" />
                 </div>
@@ -750,7 +862,7 @@ export const Dashboard: React.FC = () => {
       {/* BARIS 3: 3 Kad Analitik & Carta Bawah */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Carta 1: Prestasi Kehadiran Tingkatan 1-5 (Multi-Color BarChart) */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#222b42] rounded-2xl p-5 border border-slate-200 dark:border-white/5 flex flex-col justify-between">
+        <div className={`lg:col-span-5 rounded-2xl p-5 flex flex-col justify-between ${cardSurface}`}>
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -791,7 +903,7 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {/* Carta 2: Peratus Kehadiran Keseluruhan (Donut PieChart) */}
-        <div className="lg:col-span-3 bg-white dark:bg-[#222b42] rounded-2xl p-5 border border-slate-200 dark:border-white/5 flex flex-col justify-between">
+        <div className={`lg:col-span-3 rounded-2xl p-5 flex flex-col justify-between ${cardSurface}`}>
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white leading-snug">
               Peratus Kehadiran Keseluruhan
@@ -829,7 +941,7 @@ export const Dashboard: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-100 dark:border-white/5">
+          <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-100 dark:border-white/10">
             <span className="text-slate-500 dark:text-slate-400">Jumlah Rekod:</span>
             <span className="font-bold text-slate-900 dark:text-white tabular-nums">
               {todayPresent} / {todayTotal} murid
@@ -838,7 +950,7 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {/* Carta 3: Pemantauan Kelas & Enrolmen (Dotted LineChart + Kelas Perhatian) */}
-        <div className="lg:col-span-4 bg-white dark:bg-[#222b42] rounded-2xl p-5 border border-slate-200 dark:border-white/5 flex flex-col justify-between relative">
+        <div className={`lg:col-span-4 rounded-2xl p-5 flex flex-col justify-between relative ${cardSurface}`}>
           <div>
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Pemantauan Kelas</h3>

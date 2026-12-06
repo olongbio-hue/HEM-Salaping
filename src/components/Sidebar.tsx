@@ -42,7 +42,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onOpenResetMo
     canManageHostel,
     canManageUsers
   } = useAuth();
-  const { school, lowDataMode, toggleLowDataMode } = useSchool();
+  const { school, lowDataMode, toggleLowDataMode, dashboardStyle } = useSchool();
+  const isGlassy = dashboardStyle === 'glassy';
 
   const canViewBullyingCPP =
     isPengetuaOrGpkHem ||
@@ -85,8 +86,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onOpenResetMo
         className={({ isActive }) =>
           `group flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all ${
             isActive
-              ? 'bg-sky-50 text-[#0284c7] dark:bg-[#111726] dark:text-white font-semibold shadow-xs'
-              : 'text-slate-600 dark:text-[#94a3b8] hover:bg-slate-100 dark:hover:bg-[#252e47] hover:text-slate-900 dark:hover:text-white'
+              ? isGlassy
+                ? 'bg-sky-500/15 text-[#0284c7] dark:bg-white/12 dark:text-white border border-sky-500/25 dark:border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] font-semibold'
+                : 'bg-sky-50 text-[#0284c7] dark:bg-[#111726] dark:text-white font-semibold shadow-xs'
+              : isGlassy
+                ? 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white'
+                : 'text-slate-600 dark:text-[#94a3b8] hover:bg-slate-100 dark:hover:bg-[#252e47] hover:text-slate-900 dark:hover:text-white'
           }`
         }
       >
@@ -132,12 +137,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onOpenResetMo
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-40 w-64 bg-white dark:bg-[#1c2337] border-r border-slate-200 dark:border-white/5 text-slate-700 dark:text-slate-200 flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-40 w-64 text-slate-700 dark:text-slate-200 flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 ${
+          isGlassy
+            ? 'bg-white/70 dark:bg-[#121a2e]/72 backdrop-blur-2xl border-r border-white/75 dark:border-white/12 shadow-[8px_0_32px_rgba(2,6,23,0.12)] dark:shadow-[8px_0_32px_rgba(2,6,23,0.45)]'
+            : 'bg-white dark:bg-[#1c2337] border-r border-slate-200 dark:border-white/5'
+        } ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Header Brand Lockup */}
-        <div className="h-16 flex items-center justify-between px-5 border-b border-slate-200 dark:border-white/5 shrink-0">
+        <div
+          className={`h-16 flex items-center justify-between px-5 border-b shrink-0 ${
+            isGlassy ? 'border-white/70 dark:border-white/10' : 'border-slate-200 dark:border-white/5'
+          }`}
+        >
           <div className="flex items-center gap-2.5 min-w-0">
             <SchoolLogo size="sm" className="drop-shadow-sm shrink-0" />
             <div className="min-w-0">

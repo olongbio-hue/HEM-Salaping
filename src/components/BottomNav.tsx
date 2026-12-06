@@ -1,14 +1,24 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, CalendarCheck, AlertTriangle, Users, Menu } from 'lucide-react';
+import { useSchool } from '../context/SchoolContext';
 
 interface BottomNavProps {
   onOpenSidebar: () => void;
 }
 
 export const BottomNav: React.FC<BottomNavProps> = ({ onOpenSidebar }) => {
+  const { dashboardStyle } = useSchool();
+  const isGlassy = dashboardStyle === 'glassy';
+
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-30 bg-white dark:bg-[#1c2337] border-t border-slate-200 dark:border-white/10 lg:hidden shadow-lg safe-area-bottom">
+    <nav
+      className={`fixed bottom-0 left-0 right-0 z-30 lg:hidden shadow-lg safe-area-bottom transition-colors ${
+        isGlassy
+          ? 'bg-white/75 dark:bg-[#121a2e]/75 backdrop-blur-xl border-t border-white/75 dark:border-white/12'
+          : 'bg-white dark:bg-[#1c2337] border-t border-slate-200 dark:border-white/10'
+      }`}
+    >
       <div className="grid grid-cols-5 h-16">
         <NavLink
           to="/"

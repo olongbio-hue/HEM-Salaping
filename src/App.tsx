@@ -77,7 +77,8 @@ const AppLayout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const { showToast } = useSchool();
+  const { showToast, dashboardStyle } = useSchool();
+  const isGlassy = dashboardStyle === 'glassy';
 
   useEffect(() => {
     const handleHemSync = (e: Event) => {
@@ -92,13 +93,28 @@ const AppLayout: React.FC = () => {
   }, [showToast]);
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-[#151c2e] text-slate-900 dark:text-slate-100 flex flex-col antialiased transition-colors">
+    <div
+      className={`min-h-screen flex flex-col antialiased transition-colors relative overflow-x-clip ${
+        isGlassy
+          ? 'bg-[#e8f1fb] dark:bg-[#0b1222] text-slate-900 dark:text-slate-100'
+          : 'bg-slate-100 dark:bg-[#151c2e] text-slate-900 dark:text-slate-100'
+      }`}
+    >
+      {/* Lapisan Latar Belakang Atmosfera untuk Mod Glassy */}
+      {isGlassy && (
+        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute -top-32 left-1/4 w-[34rem] h-[34rem] rounded-full bg-[#4bcbb1]/22 dark:bg-[#4bcbb1]/16 blur-[120px]" />
+          <div className="absolute top-1/3 -right-24 w-[30rem] h-[30rem] rounded-full bg-[#0ea5e9]/25 dark:bg-[#0ea5e9]/18 blur-[120px]" />
+          <div className="absolute -bottom-32 left-1/3 w-[32rem] h-[32rem] rounded-full bg-[#7c3aed]/16 dark:bg-[#6366f1]/18 blur-[130px]" />
+        </div>
+      )}
+
       <Navbar
         onToggleSidebar={() => setSidebarOpen(prev => !prev)}
         onOpenResetModal={() => setResetModalOpen(true)}
       />
 
-      <div className="flex flex-1">
+      <div className="flex flex-1 relative z-10">
         <Sidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}

@@ -35,7 +35,8 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, onOpenResetModal }) => {
   const navigate = useNavigate();
   const { currentUser, allUsers, loginAsDemoUser, logout } = useAuth();
-  const { isOnline, theme, toggleTheme, rules, showToast } = useSchool();
+  const { isOnline, theme, toggleTheme, dashboardStyle, rules, showToast } = useSchool();
+  const isGlassy = dashboardStyle === 'glassy';
 
   const [showRoleMenu, setShowRoleMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -140,14 +141,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, onOpenResetModa
   return (
     <header
       ref={navRef}
-      className="sticky top-0 z-30 lg:pl-64 bg-white dark:bg-[#1c2337] border-b border-slate-200 dark:border-white/5 transition-colors"
+      className={`sticky top-0 z-30 lg:pl-64 transition-colors ${
+        isGlassy
+          ? 'bg-white/65 dark:bg-[#131c31]/65 backdrop-blur-xl border-b border-white/70 dark:border-white/12 shadow-[0_4px_24px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_24px_rgba(2,6,23,0.35)]'
+          : 'bg-white dark:bg-[#1c2337] border-b border-slate-200 dark:border-white/5'
+      }`}
     >
       <div className="px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
         {/* Kiri: Menu Toggle + Bar Carian Global */}
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <button
             onClick={onToggleSidebar}
-            className="p-2 text-slate-600 dark:text-[#0ea5e9] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#26304a] rounded-xl transition-colors lg:hidden"
+            className="p-2 text-slate-600 dark:text-[#0ea5e9] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors lg:hidden"
             aria-label="Buka menu navigasi"
           >
             <Menu className="w-5 h-5" />
@@ -163,7 +168,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, onOpenResetModa
                 setSearchFocused(true);
               }}
               placeholder="Cari murid, kelas atau No. KP..."
-              className="w-full h-9 pl-3.5 pr-9 rounded-xl bg-slate-100 dark:bg-[#26304a] text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400 border border-transparent focus:border-[#0ea5e9] focus:outline-hidden transition-colors"
+              className={`w-full h-9 pl-3.5 pr-9 rounded-xl text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#0ea5e9] focus:outline-hidden transition-colors ${
+                isGlassy
+                  ? 'bg-white/75 dark:bg-white/[0.08] border border-white/80 dark:border-white/12 backdrop-blur-md'
+                  : 'bg-slate-100 dark:bg-[#26304a] border border-transparent'
+              }`}
             />
             <button
               type="submit"
