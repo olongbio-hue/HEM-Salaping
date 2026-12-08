@@ -58,6 +58,7 @@ import {
   ReferenceLine
 } from 'recharts';
 import { SkeletonCard, SkeletonTable } from '../components/SkeletonLoader';
+import { SchoolLogo } from '../components/SchoolLogo';
 import defaultBannerImg from '../assets/images/salaping_student_banner_1791731561584.jpg';
 
 const FORM_BAR_COLORS = ['#0ea5e9', '#7c3aed', '#34d399', '#ff3e6c', '#ffc107'];
@@ -162,11 +163,22 @@ const GlassSpotlightCard: React.FC<GlassSpotlightCardProps> = ({
     cardRef.current.style.setProperty('--my', `${y}px`);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!onClick) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onClick();
+    }
+  };
+
   return (
     <div
       ref={cardRef}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
       onMouseMove={handleMouseMove}
       onClick={onClick}
+      onKeyDown={onClick ? handleKeyDown : undefined}
       className={`relative overflow-hidden group ${className}`}
     >
       {spotlight && (
@@ -638,14 +650,23 @@ export const Dashboard: React.FC = () => {
           )}
 
           <div className="relative z-10 space-y-4 flex-1 min-w-0">
-            <div className="space-y-1.5">
-              <h1 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold tracking-tight text-white leading-snug">
-                Selamat Bertugas, {currentUser?.nama || 'Warga Pendidik'}!
-              </h1>
-              <p className="text-xs sm:text-sm text-white/90 font-medium max-w-xl">
-                {school.nama} ({school.kodSekolah}) • Sesi {school.sesi} Tahun {school.tahunSemasa}. Sasaran kehadiran sekolah ditetapkan pada{' '}
-                <strong className="font-extrabold text-white tabular-nums">{rules.sasaranKehadiranSekolah}%</strong>.
-              </p>
+            <div className="flex items-center gap-3.5 sm:gap-4">
+              <div
+                className={`p-1.5 sm:p-2 rounded-2xl bg-white/95 shadow-lg shrink-0 transition-transform duration-200 hover:scale-105 ${
+                  isGlassy ? 'ring-2 ring-white/55' : 'border border-white/40'
+                }`}
+              >
+                <SchoolLogo size="lg" className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h1 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold tracking-tight text-white leading-snug">
+                  Selamat Bertugas, {currentUser?.nama || 'Warga Pendidik'}!
+                </h1>
+                <p className="text-xs sm:text-sm text-white/90 font-medium max-w-xl">
+                  {school.nama} ({school.kodSekolah}) • Sesi {school.sesi} Tahun {school.tahunSemasa}. Sasaran kehadiran sekolah ditetapkan pada{' '}
+                  <strong className="font-extrabold text-white tabular-nums">{rules.sasaranKehadiranSekolah}%</strong>.
+                </p>
+              </div>
             </div>
 
             {/* 2 Lencana Bulat Pink & Kuning */}

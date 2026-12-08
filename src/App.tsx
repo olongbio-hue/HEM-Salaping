@@ -8,6 +8,7 @@ import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { BottomNav } from './components/BottomNav';
 import { ResetDemoModal } from './components/ResetDemoModal';
+import { ButtonMotionLayer } from './components/ButtonMotionLayer';
 
 // Pages
 import { Login } from './pages/Login';
@@ -195,6 +196,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <SchoolProvider>
+          <ButtonMotionLayer />
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/aduan-buli" element={<PublicBullyingReport />} />
